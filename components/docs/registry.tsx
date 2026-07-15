@@ -1,6 +1,9 @@
+import Button from "@/components/neat/Button";
+import Card from "@/components/neat/Card";
 import Navbar from "@/components/neat/Navbar";
 import Sidebar from "@/components/neat/Sidebar";
 import type { CodeFile } from "./CodeBlock";
+import { ModalDemo, SliderDemo, ToastDemo, ToggleDemo } from "./previews";
 
 export type ComponentEntry = {
   slug: string;
@@ -204,6 +207,485 @@ export default function Sidebar({ brand = "neat", sections = SECTIONS, defaultAc
   );
 }`;
 
+// The motion Toast and Modal rely on. Import it once at your app root
+// (e.g. in layout.tsx) so it isn't a mystery dependency.
+const NEAT_CSS = `@keyframes neat-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes neat-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.neat-fade-in {
+  animation: neat-fade-in 0.18s ease-out both;
+}
+
+.neat-pop-in {
+  animation: neat-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* respect the folks who asked for less movement */
+@media (prefers-reduced-motion: reduce) {
+  .neat-fade-in,
+  .neat-pop-in {
+    animation: none;
+  }
+}`;
+
+const CARD_CODE = `import Scribble from "./Scribble";
+
+export default function Card({
+  tag,
+  title,
+  description,
+  media,
+  action,
+  href = "#",
+  className = "",
+}) {
+  return (
+    <article className={"@container w-full " + className}>
+      <div className="flex flex-col gap-4 rounded-2xl border border-black bg-white p-4 shadow-[3px_3px_0_0_#000] transition-transform hover:-translate-y-0.5 @sm:flex-row @sm:items-start">
+        {/* side-by-side, the media stays a true square and the card grows around it */}
+        {media && (
+          <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-xl border border-black bg-[#F5F1E8] text-4xl @sm:aspect-square @sm:h-auto @sm:w-36">
+            {media}
+          </div>
+        )}
+
+        <div className="flex flex-col items-start gap-1.5">
+          {tag && (
+            <span className="relative px-2 py-0.5 text-[11px] font-medium">
+              <Scribble className="text-black" strokeWidth={1.5} />
+              <span className="relative">{tag}</span>
+            </span>
+          )}
+          <h3 className="text-lg font-bold leading-tight">{title}</h3>
+          <p className="text-sm leading-snug text-neutral-500">{description}</p>
+          {action && (
+            <a
+              href={href}
+              className="mt-2 inline-block rounded-full bg-black px-4 py-1.5 text-sm font-medium text-white transition-transform hover:-rotate-2"
+            >
+              {action}
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}`;
+
+const TOAST_CODE = `"use client";
+
+import { useEffect } from "react";
+
+const VARIANTS = {
+  note: { mark: "i", chip: "bg-white" },
+  win: { mark: "✓", chip: "bg-[#B9F6CA]" },
+  oops: { mark: "!", chip: "bg-[#FFAB91]" },
+};
+
+export function Toast({ variant = "note", title, description, onClose, duration }) {
+  // auto-dismiss after \`duration\` ms; omit to keep it up until closed
+  useEffect(() => {
+    if (!duration || !onClose) return;
+    const id = setTimeout(onClose, duration);
+    return () => clearTimeout(id);
+  }, [duration, onClose]);
+
+  const { mark, chip } = VARIANTS[variant];
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="neat-pop-in pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-black bg-white p-3 shadow-[3px_3px_0_0_#000]"
+    >
+      <span
+        aria-hidden="true"
+        className={
+          "mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black text-xs font-bold " + chip
+        }
+      >
+        {mark}
+      </span>
+
+      <div className="flex-1 leading-tight">
+        <p className="text-sm font-bold">{title}</p>
+        {description && <p className="mt-0.5 text-xs text-neutral-500">{description}</p>}
+      </div>
+
+      {onClose && (
+        <button
+          onClick={onClose}
+          aria-label="Dismiss"
+          className="-mr-1 -mt-1 shrink-0 rounded-full p-1 text-neutral-400 hover:text-black"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+const PLACEMENT = {
+  "bottom-right": "bottom-4 left-4 right-4 sm:left-auto sm:items-end",
+  "top-right": "top-4 left-4 right-4 sm:left-auto sm:items-end",
+  "top-center": "top-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
+};
+
+// Pins a column of toasts to a corner — mount once near your app root.
+// Full-width on mobile, corner-hugging from sm up.
+export function ToastStack({ children, position = "bottom-right" }) {
+  return (
+    <div
+      className={
+        "pointer-events-none fixed z-50 flex flex-col gap-2 sm:w-full sm:max-w-sm " + PLACEMENT[position]
+      }
+    >
+      {children}
+    </div>
+  );
+}
+
+export default Toast;`;
+
+const TOAST_USAGE = `"use client";
+
+import { useState } from "react";
+import { Toast, ToastStack } from "./Toast";
+
+let id = 0;
+
+export default function Example() {
+  const [toasts, setToasts] = useState([]);
+
+  function push(variant, title, description) {
+    setToasts((list) => [...list, { id: id++, variant, title, description }]);
+  }
+
+  return (
+    <>
+      <button onClick={() => push("win", "nice", "copied to your clipboard.")}>
+        copy
+      </button>
+
+      <ToastStack position="bottom-right">
+        {toasts.map((t) => (
+          <Toast
+            key={t.id}
+            variant={t.variant}
+            title={t.title}
+            description={t.description}
+            duration={4000}
+            onClose={() => setToasts((list) => list.filter((x) => x.id !== t.id))}
+          />
+        ))}
+      </ToastStack>
+    </>
+  );
+}`;
+
+const MODAL_CODE = `"use client";
+
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+// false on the server / during hydration, true once mounted — keeps the portal
+// SSR-safe without a setState-in-effect.
+const emptySubscribe = () => () => {};
+function useIsClient() {
+  return useSyncExternalStore(emptySubscribe, () => true, () => false);
+}
+
+export default function Modal({ open, onClose, ...rest }) {
+  const isClient = useIsClient();
+  if (!open || !isClient) return null;
+  // The panel mounts only while open, so its effects run on open / clean up on close.
+  return createPortal(<ModalPanel onClose={onClose} {...rest} />, document.body);
+}
+
+function ModalPanel({ onClose, title, description, children, actions }) {
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => panelRef.current?.focus());
+
+    function onKeyDown(e) {
+      // only the topmost dialog reacts, so nesting behaves
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== panelRef.current) return;
+
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = panelRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = overflow;
+      previouslyFocused?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="neat-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className="neat-pop-in flex w-full max-w-md flex-col rounded-2xl border border-black bg-white p-5 shadow-[6px_6px_0_0_#000] outline-none"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold leading-tight">{title}</h2>
+            {description && (
+              <p className="mt-1 text-sm leading-snug text-neutral-500">{description}</p>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="-mr-1 -mt-1 shrink-0 rounded-full p-1 text-neutral-400 hover:text-black"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {children && <div className="mt-4 text-sm">{children}</div>}
+        {actions && <div className="mt-5 flex flex-wrap justify-end gap-2">{actions}</div>}
+      </div>
+    </div>
+  );
+}`;
+
+const MODAL_USAGE = `"use client";
+
+import { useState } from "react";
+import Modal from "./Modal";
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>open modal</button>
+
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="delete this folder?"
+        description="it goes to the trash, where the raccoons live. this can't be undone."
+        actions={
+          <>
+            <button
+              onClick={() => setOpen(false)}
+              className="rounded-full border border-black px-4 py-1.5 text-sm font-medium hover:bg-neutral-100"
+            >
+              never mind
+            </button>
+            <button
+              onClick={() => setOpen(false)}
+              className="rounded-full bg-black px-4 py-1.5 text-sm font-medium text-white hover:-rotate-2"
+            >
+              do it
+            </button>
+          </>
+        }
+      />
+    </>
+  );
+}`;
+
+const BUTTON_CODE = `const VARIANTS = {
+  solid:
+    "border border-black bg-black text-white shadow-[3px_3px_0_0_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_0_#000]",
+  outline:
+    "border border-black bg-white text-black shadow-[3px_3px_0_0_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[1px_1px_0_0_#000]",
+  ghost:
+    "border border-transparent text-neutral-500 hover:border-black hover:text-black",
+};
+
+const SIZES = {
+  sm: "px-3 py-1 text-xs",
+  md: "px-4 py-1.5 text-sm",
+  lg: "px-5 py-2 text-base",
+};
+
+// The shadow collapses on press, so it reads as physically pushed.
+export default function Button({ variant = "solid", size = "md", className = "", ...props }) {
+  return (
+    <button
+      className={
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-150 ease-out disabled:pointer-events-none disabled:opacity-40 " +
+        VARIANTS[variant] + " " + SIZES[size] + " " + className
+      }
+      {...props}
+    />
+  );
+}`;
+
+const TOGGLE_CODE = `"use client";
+
+// Controlled on purpose: the parent owns the truth, so the switch can't drift
+// from whatever it's actually toggling.
+export default function Toggle({
+  checked,
+  onChange,
+  label,
+  hideLabel = false,
+  disabled = false,
+}) {
+  return (
+    <label
+      className={"inline-flex items-center gap-2.5 " + (disabled ? "opacity-40" : "cursor-pointer")}
+    >
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={hideLabel ? label : undefined}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={
+          "relative h-7 w-12 shrink-0 rounded-full border border-black transition-colors duration-150 ease-out " +
+          (checked ? "bg-black" : "bg-white")
+        }
+      >
+        <span
+          className={
+            "absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border border-black transition-all duration-150 ease-out " +
+            (checked ? "left-[calc(100%-1.375rem)] bg-white" : "left-0.5 bg-black")
+          }
+        />
+      </button>
+      {!hideLabel && <span className="text-sm">{label}</span>}
+    </label>
+  );
+}`;
+
+const SLIDER_CODE = `"use client";
+
+import { useId } from "react";
+
+// A real <input type="range"> underneath — keyboard, arrow keys, and screen
+// readers all come free. We only repaint it.
+const THUMB =
+  "[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none " +
+  "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-black " +
+  "[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[2px_2px_0_0_#000] " +
+  "[&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:active:scale-95 " +
+  "[&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none " +
+  "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-black " +
+  "[&::-moz-range-thumb]:bg-white";
+
+export default function Slider({
+  value,
+  onChange,
+  label,
+  min = 0,
+  max = 100,
+  step = 1,
+  hideLabel = false,
+  showValue = true,
+  disabled = false,
+}) {
+  const id = useId();
+  const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
+
+  return (
+    <div className={"w-full " + (disabled ? "opacity-40" : "")}>
+      {(!hideLabel || showValue) && (
+        <div className="mb-2 flex items-center justify-between gap-3">
+          {!hideLabel && (
+            <label htmlFor={id} className="text-sm">
+              {label}
+            </label>
+          )}
+          {showValue && (
+            <span className="rounded-full border border-black px-2 py-0.5 text-xs font-medium tabular-nums">
+              {value}
+            </span>
+          )}
+        </div>
+      )}
+
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        aria-label={hideLabel ? label : undefined}
+        onChange={(e) => onChange(Number(e.target.value))}
+        // the filled part of the track, painted to wherever the thumb is
+        style={{ background: "linear-gradient(to right, #000 " + pct + "%, #fff " + pct + "%)" }}
+        className={"h-2 w-full cursor-pointer appearance-none rounded-full border border-black disabled:cursor-not-allowed " + THUMB}
+      />
+    </div>
+  );
+}`;
+
+const TOGGLE_USAGE = `"use client";
+
+import { useState } from "react";
+import Toggle from "./Toggle";
+
+export default function Example() {
+  const [spin, setSpin] = useState(true);
+
+  return <Toggle checked={spin} onChange={setSpin} label="keep the CD spinning" />;
+}`;
+
+const SLIDER_USAGE = `"use client";
+
+import { useState } from "react";
+import Slider from "./Slider";
+
+export default function Example() {
+  const [volume, setVolume] = useState(70);
+
+  return <Slider value={volume} onChange={setVolume} label="volume" />;
+}`;
+
 export const REGISTRY: Record<string, ComponentEntry> = {
   navbar: {
     slug: "navbar",
@@ -231,6 +713,89 @@ export const REGISTRY: Record<string, ComponentEntry> = {
     files: [
       { name: "Sidebar.tsx", code: SIDEBAR_CODE },
       { name: "Scribble.tsx", code: SCRIBBLE_CODE },
+    ],
+  },
+  card: {
+    slug: "card",
+    name: "Card",
+    description: "a content card that hand-circles its own label.",
+    preview: (
+      <div className="w-full max-w-[420px]">
+        <Card
+          tag="new"
+          title="the CD still spins"
+          description="a little block of content with a picture, a point, and a way out."
+          media="💿"
+          action="take it"
+        />
+      </div>
+    ),
+    files: [
+      { name: "Card.tsx", code: CARD_CODE },
+      { name: "Scribble.tsx", code: SCRIBBLE_CODE },
+    ],
+  },
+  toast: {
+    slug: "toast",
+    name: "Toast",
+    description: "a small note that pops in, says its piece, and leaves.",
+    preview: <ToastDemo />,
+    files: [
+      { name: "Toast.tsx", code: TOAST_CODE },
+      { name: "Example.tsx", code: TOAST_USAGE },
+      { name: "neat.css", code: NEAT_CSS },
+    ],
+  },
+  modal: {
+    slug: "modal",
+    name: "Modal",
+    description: "a dialog that traps focus and asks you to mean it.",
+    preview: <ModalDemo />,
+    files: [
+      { name: "Modal.tsx", code: MODAL_CODE },
+      { name: "Example.tsx", code: MODAL_USAGE },
+      { name: "neat.css", code: NEAT_CSS },
+    ],
+  },
+  button: {
+    slug: "button",
+    name: "Button",
+    description: "a button that gets pushed, not just tinted.",
+    preview: (
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button>get started</Button>
+          <Button variant="outline">maybe later</Button>
+          <Button variant="ghost">nah</Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button size="sm">small</Button>
+          <Button size="md">medium</Button>
+          <Button size="lg">large</Button>
+          <Button disabled>disabled</Button>
+        </div>
+      </div>
+    ),
+    files: [{ name: "Button.tsx", code: BUTTON_CODE }],
+  },
+  toggle: {
+    slug: "toggle",
+    name: "Toggle",
+    description: "a switch that flips, with the knob you'd expect.",
+    preview: <ToggleDemo />,
+    files: [
+      { name: "Toggle.tsx", code: TOGGLE_CODE },
+      { name: "Example.tsx", code: TOGGLE_USAGE },
+    ],
+  },
+  slider: {
+    slug: "slider",
+    name: "Slider",
+    description: "a range you drag, repainted over a real input.",
+    preview: <SliderDemo />,
+    files: [
+      { name: "Slider.tsx", code: SLIDER_CODE },
+      { name: "Example.tsx", code: SLIDER_USAGE },
     ],
   },
 };

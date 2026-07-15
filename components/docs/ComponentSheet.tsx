@@ -56,6 +56,11 @@ function SheetPanel({
     requestAnimationFrame(() => panelRef.current?.focus());
 
     function onKeyDown(e: KeyboardEvent) {
+      // a component demo may open its own dialog on top of us (the Modal docs
+      // do exactly that) — only the topmost dialog handles keys.
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== panelRef.current) return;
+
       if (e.key === "Escape") {
         onClose();
         return;

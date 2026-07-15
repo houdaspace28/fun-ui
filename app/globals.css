@@ -18,7 +18,7 @@
     "Liberation Mono", monospace;
 }
 
-/* ── modal motion ─────────────────────────────────────────────── */
+/* ── neat motion (shipped to users as neat.css) ───────────────── */
 @keyframes neat-fade-in {
   from {
     opacity: 0;

@@ -1,27 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
+import InfoTip from "@/components/InfoTip";
 import SiteHeader from "@/components/SiteHeader";
+import { PACKS } from "@/lib/packs";
 
 /**
  * The library's component categories, named as the design intends —
  * abstract verbs-as-nouns, each a folder on the desktop with a resident meme.
- * `href` is set only for categories whose page exists yet; the rest are inert
- * for now (continuous enhancement — we add routes as we build the packs).
+ * They live in lib/packs.ts; `href` is set only for the ones we've built, so
+ * the rest stay inert until their pack lands.
  */
-const FOLDERS = [
-  {
-    slug: "positioners",
-    src: "/landing/folder-positioners.png",
-    href: "/positioners",
-  },
-  { slug: "servers", src: "/landing/folder-servers.png" },
-  { slug: "activators", src: "/landing/folder-activators.png" },
-  { slug: "collectors", src: "/landing/folder-collectors.png" },
-  { slug: "navigators", src: "/landing/folder-navigators.png" },
-] as const;
-
+/* fixed box so every folder's name lands on the same line, whatever the
+   resident meme's aspect ratio */
 const folderClass =
-  "group flex w-[76px] flex-col items-center gap-[3px] transition-transform duration-150 ease-out hover:-translate-y-1 sm:w-[86px]";
+  "group flex h-[74px] w-[76px] items-end justify-center transition-transform duration-150 ease-out hover:-translate-y-1 sm:h-[84px] sm:w-[86px]";
 
 export default function Home() {
   return (
@@ -30,14 +22,14 @@ export default function Home() {
 
       {/* centered hero */}
       <main className="flex min-h-screen items-center justify-center px-5 py-28 sm:py-0">
-        <div className="flex w-full max-w-[640px] flex-col items-start gap-10 sm:gap-16">
+        <div className="flex w-full max-w-160 flex-col items-start gap-10 sm:gap-16">
           {/* title + tagline */}
           <div className="flex flex-col items-start gap-1">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold leading-none sm:text-2xl">
                 neatUI
               </h1>
-              <span className="rounded-[24px] border border-black px-2.5 py-0.5 text-sm leading-none sm:px-3 sm:text-base">
+              <span className="rounded-3xl border border-black px-2.5 py-0.5 text-sm leading-none sm:px-3 sm:text-base">
                 v 1.0
               </span>
             </div>
@@ -56,41 +48,50 @@ export default function Home() {
 
           {/* folders — reflow like desktop icons on mobile, single spread row on desktop */}
           <div className="flex w-full flex-wrap items-start justify-center gap-x-5 gap-y-6 sm:flex-nowrap sm:justify-between sm:gap-0">
-            {FOLDERS.map(({ slug, src, ...rest }) => {
-              const href = "href" in rest ? rest.href : undefined;
-              const inner = (
-                <>
-                  <Image
-                    src={src}
-                    alt=""
-                    width={86}
-                    height={74}
-                    className="h-auto w-full transition group-hover:drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]"
-                  />
-                  <span className="text-[10px] font-bold leading-none">
-                    {slug}
-                  </span>
-                </>
+            {PACKS.map(({ slug, src, href, blurb }) => {
+              const icon = (
+                <Image
+                  src={src}
+                  alt=""
+                  width={86}
+                  height={74}
+                  className="max-h-full w-auto object-contain transition group-hover:drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]"
+                />
+              );
+              const name = (
+                <span className="whitespace-nowrap text-[10px] font-bold leading-none">
+                  {slug}
+                </span>
               );
 
-              return href ? (
-                <Link
+              return (
+                <div
                   key={slug}
-                  href={href}
-                  aria-label={slug}
-                  className={folderClass}
+                  className="flex flex-col items-center gap-[3px]"
                 >
-                  {inner}
-                </Link>
-              ) : (
-                <button
-                  key={slug}
-                  type="button"
-                  aria-label={slug}
-                  className={folderClass}
-                >
-                  {inner}
-                </button>
+                  {href ? (
+                    <Link href={href} aria-label={slug} className={folderClass}>
+                      {icon}
+                    </Link>
+                  ) : (
+                    <button type="button" aria-label={slug} className={folderClass}>
+                      {icon}
+                    </button>
+                  )}
+
+                  {/* the name sits beside the info button, so it can't be
+                      nested inside the folder's link */}
+                  <span className="flex items-center gap-1">
+                    {href ? (
+                      <Link href={href} className="hover:underline">
+                        {name}
+                      </Link>
+                    ) : (
+                      name
+                    )}
+                    <InfoTip label={slug}>{blurb}</InfoTip>
+                  </span>
+                </div>
               );
             })}
           </div>
