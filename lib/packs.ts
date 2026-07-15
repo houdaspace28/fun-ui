@@ -11,9 +11,9 @@ export type Pack = {
 
 export const PACKS: Pack[] = [
   {
-    slug: "positioners",
-    src: "/landing/folder-positioners.png",
-    href: "/positioners",
+    slug: "navigators",
+    src: "/landing/folder-navigators.png",
+    href: "/navigators",
   },
   {
     slug: "servers",
@@ -31,7 +31,8 @@ export const PACKS: Pack[] = [
     href: "/collectors",
   },
   {
-    slug: "navigators",
-    src: "/landing/folder-navigators.png",
+    slug: "positioners",
+    src: "/landing/folder-positioners.png",
+    href: "/positioners",
   },
 ];

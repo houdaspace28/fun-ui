@@ -5,6 +5,7 @@ import Input from "@/components/neat/Input";
 import Modal from "@/components/neat/Modal";
 import Selector from "@/components/neat/Selector";
 import Slider from "@/components/neat/Slider";
+import Tabs from "@/components/neat/Tabs";
 import Textarea from "@/components/neat/Textarea";
 import { Toast, type ToastVariant } from "@/components/neat/Toast";
 import Toggle from "@/components/neat/Toggle";
@@ -70,6 +71,30 @@ export function ToastDemo() {
             />
           ))
         )}
+      </div>
+    </div>
+  );
+}
+
+const TAB_ITEMS = [
+  { value: "preview", label: "preview" },
+  { value: "code", label: "code" },
+  { value: "gremlins", label: "gremlins" },
+];
+
+export function TabsDemo() {
+  const [tab, setTab] = useState("preview");
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <Tabs items={TAB_ITEMS} value={tab} onChange={setTab} label="demo tabs" />
+      <div
+        role="tabpanel"
+        className="rounded-2xl border border-black bg-white p-4 text-sm text-neutral-500"
+      >
+        {tab === "preview" && "the thing itself, sitting there."}
+        {tab === "code" && "the letters that make the thing."}
+        {tab === "gremlins" && "they're in the walls. try the arrow keys."}
       </div>
     </div>
   );

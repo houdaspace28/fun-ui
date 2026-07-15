@@ -23,7 +23,7 @@ export default function SiteHeader() {
           priority
           className="h-9 w-9 transition-transform duration-150 ease-out group-hover:-rotate-6 sm:h-10 sm:w-10"
         />
-        <span className="text-lg font-bold leading-none sm:text-xl">neat</span>
+        <span className="text-lg font-bold leading-none sm:text-xl">neatUI</span>
       </Link>
       <Image
         src="/landing/cd.png"

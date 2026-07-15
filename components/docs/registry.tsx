@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/neat/Breadcrumbs";
 import Button from "@/components/neat/Button";
 import Card from "@/components/neat/Card";
 import Navbar from "@/components/neat/Navbar";
@@ -8,6 +9,7 @@ import {
   ModalDemo,
   SelectorDemo,
   SliderDemo,
+  TabsDemo,
   TextareaDemo,
   ToastDemo,
   ToggleDemo,
@@ -960,6 +962,181 @@ export default function Example() {
   );
 }`;
 
+const BREADCRUMBS_CODE = `import { Fragment } from "react";
+import Scribble from "./Scribble";
+
+// lucide/chevron-right
+function Separator() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      className="shrink-0 text-neutral-300">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+// The last crumb is where you are — it wears the Scribble and isn't a link.
+// In a narrow container the middle crumbs fold into an ellipsis.
+export default function Breadcrumbs({ items, className = "" }) {
+  const last = items.length - 1;
+
+  return (
+    <nav
+      aria-label="Breadcrumb"
+      // if the trail still doesn't fit once folded, it scrolls rather than
+      // bleeding out of whatever it's sitting in
+      className={
+        "@container w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " + className
+      }
+    >
+      <ol className="flex w-max items-center gap-1 text-sm">
+        {items.map((item, i) => {
+          const isLast = i === last;
+          const isMiddle = i > 0 && !isLast;
+
+          return (
+            <Fragment key={item.label + i}>
+              <li className={"items-center gap-1 " + (isMiddle ? "hidden @sm:flex" : "flex")}>
+                {i > 0 && <Separator />}
+
+                {isLast ? (
+                  <span aria-current="page" className="relative whitespace-nowrap px-2 py-0.5 font-medium">
+                    <Scribble className="text-black" strokeWidth={1.5} />
+                    <span className="relative">{item.label}</span>
+                  </span>
+                ) : (
+                  <a
+                    href={item.href ?? "#"}
+                    className="whitespace-nowrap rounded-full px-2 py-0.5 text-neutral-500 transition-colors hover:text-black"
+                  >
+                    {item.label}
+                  </a>
+                )}
+              </li>
+
+              {i === 0 && items.length > 2 && (
+                <li className="flex items-center gap-1 @sm:hidden">
+                  <Separator />
+                  <span className="px-1 text-neutral-400">…</span>
+                </li>
+              )}
+            </Fragment>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}`;
+
+const TABS_CODE = `"use client";
+
+import { useRef } from "react";
+import Scribble from "./Scribble";
+
+// Arrows move between tabs, Home/End jump to the ends, and only the selected
+// tab is in the tab order (roving tabindex) so Tab takes you into the panel.
+export default function Tabs({ items, value, onChange, label, className = "" }) {
+  const listRef = useRef(null);
+
+  function focusTab(index) {
+    const tabs = listRef.current?.querySelectorAll('[role="tab"]');
+    tabs?.[index]?.focus();
+    const next = items[index];
+    if (next) onChange(next.value);
+  }
+
+  function onKeyDown(e) {
+    const i = items.findIndex((t) => t.value === value);
+    if (i === -1) return;
+
+    switch (e.key) {
+      case "ArrowRight":
+        e.preventDefault();
+        focusTab((i + 1) % items.length);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        focusTab((i - 1 + items.length) % items.length);
+        break;
+      case "Home":
+        e.preventDefault();
+        focusTab(0);
+        break;
+      case "End":
+        e.preventDefault();
+        focusTab(items.length - 1);
+        break;
+    }
+  }
+
+  return (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className={"flex flex-wrap items-center gap-1 " + className}
+    >
+      {items.map((item) => {
+        const selected = item.value === value;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(item.value)}
+            className={
+              "relative rounded-full px-4 py-1.5 text-sm transition-colors duration-150 ease-out " +
+              (selected ? "font-medium text-black" : "text-neutral-400 hover:text-neutral-700")
+            }
+          >
+            {selected && <Scribble className="text-black" />}
+            <span className="relative">{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}`;
+
+const BREADCRUMBS_USAGE = `import Breadcrumbs from "./Breadcrumbs";
+
+export default function Example() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "neatUI", href: "/" },
+        { label: "positioners", href: "/positioners" },
+        { label: "Breadcrumbs" },
+      ]}
+    />
+  );
+}`;
+
+const TABS_USAGE = `"use client";
+
+import { useState } from "react";
+import Tabs from "./Tabs";
+
+const ITEMS = [
+  { value: "preview", label: "preview" },
+  { value: "code", label: "code" },
+];
+
+export default function Example() {
+  const [tab, setTab] = useState("preview");
+
+  return (
+    <>
+      <Tabs items={ITEMS} value={tab} onChange={setTab} label="demo tabs" />
+      <div role="tabpanel">{tab === "preview" ? "the thing itself." : "the letters."}</div>
+    </>
+  );
+}`;
+
 export const REGISTRY: Record<string, ComponentEntry> = {
   navbar: {
     slug: "navbar",
@@ -1100,6 +1277,38 @@ export const REGISTRY: Record<string, ComponentEntry> = {
     files: [
       { name: "Selector.tsx", code: SELECTOR_CODE },
       { name: "Example.tsx", code: SELECTOR_USAGE },
+    ],
+  },
+  breadcrumbs: {
+    slug: "breadcrumbs",
+    name: "Breadcrumbs",
+    description: "the trail behind you, with an X on where you are.",
+    preview: (
+      <div className="w-full max-w-[420px]">
+        <Breadcrumbs
+          items={[
+            { label: "neatUI", href: "#" },
+            { label: "positioners", href: "#" },
+            { label: "Breadcrumbs" },
+          ]}
+        />
+      </div>
+    ),
+    files: [
+      { name: "Breadcrumbs.tsx", code: BREADCRUMBS_CODE },
+      { name: "Example.tsx", code: BREADCRUMBS_USAGE },
+      { name: "Scribble.tsx", code: SCRIBBLE_CODE },
+    ],
+  },
+  tabs: {
+    slug: "tabs",
+    name: "Tabs",
+    description: "one view at a time — arrows work, as they should.",
+    preview: <TabsDemo />,
+    files: [
+      { name: "Tabs.tsx", code: TABS_CODE },
+      { name: "Example.tsx", code: TABS_USAGE },
+      { name: "Scribble.tsx", code: SCRIBBLE_CODE },
     ],
   },
 };

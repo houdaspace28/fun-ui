@@ -4,11 +4,11 @@ import PackList from "@/components/docs/PackList";
 
 export const metadata: Metadata = {
   title: "positioners — neatUI",
-  description: "components that serve for general layout and structure",
+  description: "components that show people where they are",
 };
 
 /** The positioners pack — component slugs resolved from the registry. */
-const PACK = ["navbar", "sidebar"];
+const PACK = ["breadcrumbs", "tabs"];
 
 export default function PositionersPage() {
   return (
@@ -25,7 +25,7 @@ export default function PositionersPage() {
               positioners
             </h1>
             <p className="text-lg leading-snug sm:text-2xl sm:leading-tight">
-              components that serve for general layout and structure
+              components that show people where they are
             </p>
           </div>
 
