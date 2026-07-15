@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import Input from "@/components/neat/Input";
 import Modal from "@/components/neat/Modal";
+import Selector from "@/components/neat/Selector";
 import Slider from "@/components/neat/Slider";
+import Textarea from "@/components/neat/Textarea";
 import { Toast, type ToastVariant } from "@/components/neat/Toast";
 import Toggle from "@/components/neat/Toggle";
 
@@ -68,6 +71,80 @@ export function ToastDemo() {
           ))
         )}
       </div>
+    </div>
+  );
+}
+
+export function InputDemo() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("not-an-email");
+
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-5">
+      <Input
+        label="your name"
+        value={name}
+        onChange={setName}
+        placeholder="houda"
+        hint="the one people call you."
+        required
+      />
+      <Input
+        label="email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        error={email.includes("@") ? undefined : "that's missing an @."}
+      />
+      <Input label="locked" value="" onChange={() => {}} placeholder="nope" disabled />
+    </div>
+  );
+}
+
+export function TextareaDemo() {
+  const [note, setNote] = useState("");
+
+  return (
+    <div className="w-full max-w-xs">
+      <Textarea
+        label="leave a note"
+        value={note}
+        onChange={setNote}
+        placeholder="say something neat…"
+        hint="markdown is not supported, feelings are."
+        maxLength={140}
+      />
+    </div>
+  );
+}
+
+const FOLDER_OPTIONS = [
+  { value: "positioners", label: "positioners" },
+  { value: "servers", label: "servers" },
+  { value: "activators", label: "activators" },
+  { value: "collectors", label: "collectors" },
+];
+
+export function SelectorDemo() {
+  const [pack, setPack] = useState("");
+  const [fav, setFav] = useState("servers");
+
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-5">
+      <Selector
+        label="which folder?"
+        value={pack}
+        onChange={setPack}
+        options={FOLDER_OPTIONS}
+        placeholder="pick one"
+        hint="you can change your mind later."
+      />
+      <Selector
+        label="favourite"
+        value={fav}
+        onChange={setFav}
+        options={FOLDER_OPTIONS}
+      />
     </div>
   );
 }

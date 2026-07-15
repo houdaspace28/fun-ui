@@ -3,7 +3,15 @@ import Card from "@/components/neat/Card";
 import Navbar from "@/components/neat/Navbar";
 import Sidebar from "@/components/neat/Sidebar";
 import type { CodeFile } from "./CodeBlock";
-import { ModalDemo, SliderDemo, ToastDemo, ToggleDemo } from "./previews";
+import {
+  InputDemo,
+  ModalDemo,
+  SelectorDemo,
+  SliderDemo,
+  TextareaDemo,
+  ToastDemo,
+  ToggleDemo,
+} from "./previews";
 
 export type ComponentEntry = {
   slug: string;
@@ -686,6 +694,272 @@ export default function Example() {
   return <Slider value={volume} onChange={setVolume} label="volume" />;
 }`;
 
+const INPUT_CODE = `"use client";
+
+import { useId } from "react";
+
+// The shadow only lands on focus, so a form at rest stays quiet and the
+// focused field is unmistakable.
+export default function Input({
+  label,
+  value,
+  onChange,
+  placeholder,
+  hint,
+  error,
+  type = "text",
+  required = false,
+  disabled = false,
+}) {
+  const noteId = useId();
+  const note = error ?? hint;
+
+  return (
+    <label className={"flex w-full flex-col gap-1.5 " + (disabled ? "opacity-40" : "")}>
+      <span className="text-sm font-medium">
+        {label}
+        {required && <span className="text-neutral-400"> *</span>}
+      </span>
+
+      <input
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        aria-invalid={!!error}
+        aria-describedby={note ? noteId : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={
+          "w-full rounded-xl border bg-white px-3 py-2 text-sm outline-none transition-shadow duration-150 ease-out placeholder:text-neutral-400 disabled:cursor-not-allowed " +
+          (error
+            ? "border-[#C0392B] focus:shadow-[3px_3px_0_0_#C0392B]"
+            : "border-black focus:shadow-[3px_3px_0_0_#000]")
+        }
+      />
+
+      {note && (
+        <span id={noteId} className={"text-xs " + (error ? "text-[#C0392B]" : "text-neutral-500")}>
+          {note}
+        </span>
+      )}
+    </label>
+  );
+}`;
+
+const TEXTAREA_CODE = `"use client";
+
+import { useId } from "react";
+
+export default function Textarea({
+  label,
+  value,
+  onChange,
+  placeholder,
+  hint,
+  error,
+  rows = 4,
+  maxLength,
+  required = false,
+  disabled = false,
+}) {
+  const noteId = useId();
+  const note = error ?? hint;
+  const over = maxLength !== undefined && value.length > maxLength * 0.9;
+
+  return (
+    <label className={"flex w-full flex-col gap-1.5 " + (disabled ? "opacity-40" : "")}>
+      <span className="text-sm font-medium">
+        {label}
+        {required && <span className="text-neutral-400"> *</span>}
+      </span>
+
+      <textarea
+        rows={rows}
+        value={value}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        maxLength={maxLength}
+        aria-invalid={!!error}
+        aria-describedby={note ? noteId : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={
+          "w-full resize-y rounded-2xl border bg-white px-3 py-2 text-sm outline-none transition-shadow duration-150 ease-out placeholder:text-neutral-400 disabled:cursor-not-allowed " +
+          (error
+            ? "border-[#C0392B] focus:shadow-[3px_3px_0_0_#C0392B]"
+            : "border-black focus:shadow-[3px_3px_0_0_#000]")
+        }
+      />
+
+      {(note || maxLength !== undefined) && (
+        <span className="flex items-baseline justify-between gap-3">
+          {note ? (
+            <span id={noteId} className={"text-xs " + (error ? "text-[#C0392B]" : "text-neutral-500")}>
+              {note}
+            </span>
+          ) : (
+            <span />
+          )}
+          {maxLength !== undefined && (
+            <span
+              className={
+                "shrink-0 text-xs tabular-nums " +
+                (over ? "font-medium text-black" : "text-neutral-400")
+              }
+            >
+              {value.length}/{maxLength}
+            </span>
+          )}
+        </span>
+      )}
+    </label>
+  );
+}`;
+
+const SELECTOR_CODE = `"use client";
+
+import { useId } from "react";
+
+// A real <select> underneath, only repainted — so it keeps keyboard support
+// and the native wheel on phones, which a div-built dropdown loses.
+export default function Selector({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder = "pick one",
+  hint,
+  error,
+  required = false,
+  disabled = false,
+}) {
+  const noteId = useId();
+  const note = error ?? hint;
+
+  return (
+    <label className={"flex w-full flex-col gap-1.5 " + (disabled ? "opacity-40" : "")}>
+      <span className="text-sm font-medium">
+        {label}
+        {required && <span className="text-neutral-400"> *</span>}
+      </span>
+
+      <span className="relative block">
+        <select
+          value={value}
+          required={required}
+          disabled={disabled}
+          aria-invalid={!!error}
+          aria-describedby={note ? noteId : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          className={
+            "w-full cursor-pointer appearance-none rounded-xl border bg-white py-2 pl-3 pr-9 text-sm outline-none transition-shadow duration-150 ease-out disabled:cursor-not-allowed " +
+            (value === "" ? "text-neutral-400 " : "text-black ") +
+            (error
+              ? "border-[#C0392B] focus:shadow-[3px_3px_0_0_#C0392B]"
+              : "border-black focus:shadow-[3px_3px_0_0_#000]")
+          }
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+
+        {/* lucide/chevron-down — ours, since appearance-none drops the native one */}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+
+      {note && (
+        <span id={noteId} className={"text-xs " + (error ? "text-[#C0392B]" : "text-neutral-500")}>
+          {note}
+        </span>
+      )}
+    </label>
+  );
+}`;
+
+const INPUT_USAGE = `"use client";
+
+import { useState } from "react";
+import Input from "./Input";
+
+export default function Example() {
+  const [name, setName] = useState("");
+
+  return (
+    <Input
+      label="your name"
+      value={name}
+      onChange={setName}
+      placeholder="houda"
+      hint="the one people call you."
+      required
+    />
+  );
+}`;
+
+const TEXTAREA_USAGE = `"use client";
+
+import { useState } from "react";
+import Textarea from "./Textarea";
+
+export default function Example() {
+  const [note, setNote] = useState("");
+
+  return (
+    <Textarea
+      label="leave a note"
+      value={note}
+      onChange={setNote}
+      placeholder="say something neat…"
+      maxLength={140}
+    />
+  );
+}`;
+
+const SELECTOR_USAGE = `"use client";
+
+import { useState } from "react";
+import Selector from "./Selector";
+
+const OPTIONS = [
+  { value: "positioners", label: "positioners" },
+  { value: "servers", label: "servers" },
+  { value: "activators", label: "activators" },
+];
+
+export default function Example() {
+  const [pack, setPack] = useState("");
+
+  return (
+    <Selector
+      label="which folder?"
+      value={pack}
+      onChange={setPack}
+      options={OPTIONS}
+      placeholder="pick one"
+    />
+  );
+}`;
+
 export const REGISTRY: Record<string, ComponentEntry> = {
   navbar: {
     slug: "navbar",
@@ -796,6 +1070,36 @@ export const REGISTRY: Record<string, ComponentEntry> = {
     files: [
       { name: "Slider.tsx", code: SLIDER_CODE },
       { name: "Example.tsx", code: SLIDER_USAGE },
+    ],
+  },
+  input: {
+    slug: "input",
+    name: "Input",
+    description: "a field that stays quiet until you're in it.",
+    preview: <InputDemo />,
+    files: [
+      { name: "Input.tsx", code: INPUT_CODE },
+      { name: "Example.tsx", code: INPUT_USAGE },
+    ],
+  },
+  textarea: {
+    slug: "textarea",
+    name: "Textarea",
+    description: "the long-form cousin, counting as you go.",
+    preview: <TextareaDemo />,
+    files: [
+      { name: "Textarea.tsx", code: TEXTAREA_CODE },
+      { name: "Example.tsx", code: TEXTAREA_USAGE },
+    ],
+  },
+  selector: {
+    slug: "selector",
+    name: "Selector",
+    description: "pick one — a real select, repainted.",
+    preview: <SelectorDemo />,
+    files: [
+      { name: "Selector.tsx", code: SELECTOR_CODE },
+      { name: "Example.tsx", code: SELECTOR_USAGE },
     ],
   },
 };

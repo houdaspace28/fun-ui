@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import InfoTip from "@/components/InfoTip";
 import SiteHeader from "@/components/SiteHeader";
 import PackList from "@/components/docs/PackList";
-import { packBySlug } from "@/lib/packs";
 
 export const metadata: Metadata = {
   title: "servers — neatUI",
@@ -13,8 +11,6 @@ export const metadata: Metadata = {
 const PACK = ["card", "toast", "modal"];
 
 export default function ServersPage() {
-  const pack = packBySlug("servers");
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
       <SiteHeader />
@@ -25,12 +21,9 @@ export default function ServersPage() {
         <div className="flex w-fit max-w-full flex-col gap-12 sm:gap-[76px]">
           {/* title + description */}
           <div className="flex flex-col gap-1">
-            <span className="flex items-center gap-2">
-              <h1 className="text-xl font-bold leading-tight sm:text-2xl">
-                servers
-              </h1>
-              {pack && <InfoTip label="servers">{pack.blurb}</InfoTip>}
-            </span>
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">
+              servers
+            </h1>
             <p className="text-lg leading-snug sm:text-2xl sm:leading-tight">
               components that serve content and messages to the user
             </p>

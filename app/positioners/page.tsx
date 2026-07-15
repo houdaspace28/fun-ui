@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import InfoTip from "@/components/InfoTip";
 import SiteHeader from "@/components/SiteHeader";
 import PackList from "@/components/docs/PackList";
-import { packBySlug } from "@/lib/packs";
 
 export const metadata: Metadata = {
   title: "positioners — neatUI",
@@ -13,8 +11,6 @@ export const metadata: Metadata = {
 const PACK = ["navbar", "sidebar"];
 
 export default function PositionersPage() {
-  const pack = packBySlug("positioners");
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
       <SiteHeader />
@@ -25,12 +21,9 @@ export default function PositionersPage() {
         <div className="flex w-fit max-w-full flex-col gap-12 sm:gap-[76px]">
           {/* title + description */}
           <div className="flex flex-col gap-1">
-            <span className="flex items-center gap-2">
-              <h1 className="text-xl font-bold leading-tight sm:text-2xl">
-                positioners
-              </h1>
-              {pack && <InfoTip label="positioners">{pack.blurb}</InfoTip>}
-            </span>
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">
+              positioners
+            </h1>
             <p className="text-lg leading-snug sm:text-2xl sm:leading-tight">
               components that serve for general layout and structure
             </p>

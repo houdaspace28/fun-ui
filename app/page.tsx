@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import InfoTip from "@/components/InfoTip";
 import SiteHeader from "@/components/SiteHeader";
 import { PACKS } from "@/lib/packs";
 
@@ -10,10 +9,8 @@ import { PACKS } from "@/lib/packs";
  * They live in lib/packs.ts; `href` is set only for the ones we've built, so
  * the rest stay inert until their pack lands.
  */
-/* fixed box so every folder's name lands on the same line, whatever the
-   resident meme's aspect ratio */
 const folderClass =
-  "group flex h-[74px] w-[76px] items-end justify-center transition-transform duration-150 ease-out hover:-translate-y-1 sm:h-[84px] sm:w-[86px]";
+  "group flex w-[76px] flex-col items-center gap-[3px] transition-transform duration-150 ease-out hover:-translate-y-1 sm:w-[86px]";
 
 export default function Home() {
   return (
@@ -48,50 +45,40 @@ export default function Home() {
 
           {/* folders — reflow like desktop icons on mobile, single spread row on desktop */}
           <div className="flex w-full flex-wrap items-start justify-center gap-x-5 gap-y-6 sm:flex-nowrap sm:justify-between sm:gap-0">
-            {PACKS.map(({ slug, src, href, blurb }) => {
-              const icon = (
-                <Image
-                  src={src}
-                  alt=""
-                  width={86}
-                  height={74}
-                  className="max-h-full w-auto object-contain transition group-hover:drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]"
-                />
-              );
-              const name = (
-                <span className="whitespace-nowrap text-[10px] font-bold leading-none">
-                  {slug}
-                </span>
-              );
-
-              return (
-                <div
-                  key={slug}
-                  className="flex flex-col items-center gap-[3px]"
-                >
-                  {href ? (
-                    <Link href={href} aria-label={slug} className={folderClass}>
-                      {icon}
-                    </Link>
-                  ) : (
-                    <button type="button" aria-label={slug} className={folderClass}>
-                      {icon}
-                    </button>
-                  )}
-
-                  {/* the name sits beside the info button, so it can't be
-                      nested inside the folder's link */}
-                  <span className="flex items-center gap-1">
-                    {href ? (
-                      <Link href={href} className="hover:underline">
-                        {name}
-                      </Link>
-                    ) : (
-                      name
-                    )}
-                    <InfoTip label={slug}>{blurb}</InfoTip>
+            {PACKS.map(({ slug, src, href }) => {
+              const inner = (
+                <>
+                  <Image
+                    src={src}
+                    alt=""
+                    width={86}
+                    height={74}
+                    className="h-auto w-full transition group-hover:drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]"
+                  />
+                  <span className="text-[10px] font-bold leading-none">
+                    {slug}
                   </span>
-                </div>
+                </>
+              );
+
+              return href ? (
+                <Link
+                  key={slug}
+                  href={href}
+                  aria-label={slug}
+                  className={folderClass}
+                >
+                  {inner}
+                </Link>
+              ) : (
+                <button
+                  key={slug}
+                  type="button"
+                  aria-label={slug}
+                  className={folderClass}
+                >
+                  {inner}
+                </button>
               );
             })}
           </div>
