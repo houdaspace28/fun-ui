@@ -1,63 +1,99 @@
 import Image from "next/image";
+import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
+
+/**
+ * The library's component categories, named as the design intends —
+ * abstract verbs-as-nouns, each a folder on the desktop with a resident meme.
+ * `href` is set only for categories whose page exists yet; the rest are inert
+ * for now (continuous enhancement — we add routes as we build the packs).
+ */
+const FOLDERS = [
+  {
+    slug: "positioners",
+    src: "/landing/folder-positioners.png",
+    href: "/positioners",
+  },
+  { slug: "servers", src: "/landing/folder-servers.png" },
+  { slug: "activators", src: "/landing/folder-activators.png" },
+  { slug: "collectors", src: "/landing/folder-collectors.png" },
+  { slug: "navigators", src: "/landing/folder-navigators.png" },
+] as const;
+
+const folderClass =
+  "group flex w-[76px] flex-col items-center gap-[3px] transition-transform duration-150 ease-out hover:-translate-y-1 sm:w-[86px]";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
+      <SiteHeader />
+
+      {/* centered hero */}
+      <main className="flex min-h-screen items-center justify-center px-5 py-28 sm:py-0">
+        <div className="flex w-full max-w-[640px] flex-col items-start gap-10 sm:gap-16">
+          {/* title + tagline */}
+          <div className="flex flex-col items-start gap-1">
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold leading-none sm:text-2xl">
+                neatUI
+              </h1>
+              <span className="rounded-[24px] border border-black px-2.5 py-0.5 text-sm leading-none sm:px-3 sm:text-base">
+                v 1.0
+              </span>
+            </div>
+            {/* `ideas` is an inline sticker so it wraps like a word on narrow screens */}
+            <p className="text-lg leading-snug sm:text-2xl sm:leading-tight">
+              a neat ui library for websites about simple &amp; creative{" "}
+              <Image
+                src="/landing/ideas.png"
+                alt="ideas"
+                width={77}
+                height={25}
+                className="inline-block h-[1.1em] w-auto translate-y-[0.12em]"
+              />
+            </p>
+          </div>
+
+          {/* folders — reflow like desktop icons on mobile, single spread row on desktop */}
+          <div className="flex w-full flex-wrap items-start justify-center gap-x-5 gap-y-6 sm:flex-nowrap sm:justify-between sm:gap-0">
+            {FOLDERS.map(({ slug, src, ...rest }) => {
+              const href = "href" in rest ? rest.href : undefined;
+              const inner = (
+                <>
+                  <Image
+                    src={src}
+                    alt=""
+                    width={86}
+                    height={74}
+                    className="h-auto w-full transition group-hover:drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]"
+                  />
+                  <span className="text-[10px] font-bold leading-none">
+                    {slug}
+                  </span>
+                </>
+              );
+
+              return href ? (
+                <Link
+                  key={slug}
+                  href={href}
+                  aria-label={slug}
+                  className={folderClass}
+                >
+                  {inner}
+                </Link>
+              ) : (
+                <button
+                  key={slug}
+                  type="button"
+                  aria-label={slug}
+                  className={folderClass}
+                >
+                  {inner}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </main>
     </div>

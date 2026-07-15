@@ -24,6 +24,12 @@
 .DS_Store
 *.pem
 
+# claude code (machine-local settings only; shared config under .claude/ can be committed)
+.claude/settings.local.json
+
+# local scratch work (screenshots, dev logs, figma inspection, etc.)
+/scratchpad/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
