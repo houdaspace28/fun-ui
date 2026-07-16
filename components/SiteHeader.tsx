@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import DependenciesButton from "@/components/DependenciesButton";
 
 /**
  * The shared desktop-style top bar: the logo (mascot + "neat", one link home)
- * on the left, the CD on the right. Reused across every page so the shell stays
- * consistent. The credit line lives in <SiteCredit />, pinned to the bottom-left.
+ * on the left, the dependencies button on the right. Reused across every page so
+ * the shell stays consistent. The credit line lives in <SiteCredit />, pinned to
+ * the bottom-left.
  */
 export default function SiteHeader() {
   return (
@@ -12,7 +14,7 @@ export default function SiteHeader() {
       {/* the library's logo: mascot + wordmark, one target, goes home */}
       <Link
         href="/"
-        aria-label="neatUI home"
+        aria-label="funUI home"
         className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
       >
         <Image
@@ -23,16 +25,9 @@ export default function SiteHeader() {
           priority
           className="h-9 w-9 transition-transform duration-150 ease-out group-hover:-rotate-6 sm:h-10 sm:w-10"
         />
-        <span className="text-lg font-bold leading-none sm:text-xl">neatUI</span>
+        <span className="text-lg font-bold leading-none sm:text-xl">funUI</span>
       </Link>
-      <Image
-        src="/landing/cd.png"
-        alt=""
-        width={60}
-        height={59}
-        priority
-        className="h-auto w-12 shrink-0 sm:w-15"
-      />
+      <DependenciesButton />
     </header>
   );
 }

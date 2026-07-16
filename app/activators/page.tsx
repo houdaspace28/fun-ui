@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import PackList from "@/components/docs/PackList";
 
 export const metadata: Metadata = {
-  title: "activators — neatUI",
+  title: "activators — funUI",
   description: "components that make something happen when touched",
 };
 

@@ -1,5 +1,5 @@
 /**
- * Scribble — the hand-drawn marker outline that marks "active" across neatUI.
+ * Scribble — the hand-drawn marker outline that marks "active" across funUI.
  *
  * It stretches to fill its positioned parent (drop it in as an absolute layer)
  * and keeps a crisp, even stroke at any size via `vector-effect`. The path is

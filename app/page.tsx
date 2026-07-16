@@ -24,15 +24,15 @@ export default function Home() {
           <div className="flex flex-col items-start gap-1">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold leading-none sm:text-2xl">
-                neatUI
+                funUI
               </h1>
               <span className="rounded-3xl border border-black px-2.5 py-0.5 text-sm leading-none sm:px-3 sm:text-base">
-                v 1.0
+                v 1.0.0
               </span>
             </div>
             {/* `ideas` is an inline sticker so it wraps like a word on narrow screens */}
             <p className="text-lg leading-snug sm:text-2xl sm:leading-tight">
-              a neat ui library for websites about simple &amp; creative{" "}
+              the ui library for websites full of fun{" "}
               <Image
                 src="/landing/ideas.png"
                 alt="ideas"
@@ -43,8 +43,28 @@ export default function Home() {
             </p>
           </div>
 
-          {/* folders — reflow like desktop icons on mobile, single spread row on desktop */}
-          <div className="flex w-full flex-wrap items-start justify-center gap-x-5 gap-y-6 sm:flex-nowrap sm:justify-between sm:gap-0">
+          {/* browse directive + folders, grouped so the nudge hugs the icons */}
+          <div className="flex w-full flex-col gap-4 sm:gap-5">
+            <p className="flex items-center gap-1.5 text-sm text-neutral-500 sm:text-base">
+              browse the component folders
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 animate-bounce [animation-duration:1.4s]"
+              >
+                <path d="M12 5v14M5 12l7 7 7-7" />
+              </svg>
+            </p>
+
+            {/* folders — reflow like desktop icons on mobile, single spread row on desktop */}
+            <div className="flex w-full flex-wrap items-start justify-center gap-x-5 gap-y-6 sm:flex-nowrap sm:justify-between sm:gap-0">
             {PACKS.map(({ slug, src, href }) => {
               const inner = (
                 <>
@@ -81,6 +101,7 @@ export default function Home() {
                 </button>
               );
             })}
+            </div>
           </div>
         </div>
       </main>
